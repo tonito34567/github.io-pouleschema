@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Poule Schema</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+  :root {
+    --blauw: #2563EB;
+    --groen: #16A34A;
+    --oranje: #EA580C;
+    --wit: #E2E8F0;
+    --bg: #0F172A;
+    --surface: #1E293B;
+    --surface2: #273449;
+    --border: #334155;
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    padding: 0 0 80px 0;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%);
+    padding: 20px 16px 16px;
+    text-align: center;
+    border-bottom: 2px solid var(--blauw);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 3px;
+    color: white;
+    text-shadow: 0 0 20px rgba(37,99,235,0.6);
+  }
+
+  header p {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 2px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 76px;
+    z-index: 99;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 12px 8px;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    color: var(--text);
+    border-bottom-color: var(--blauw);
+  }
+
+  .page { display: none; padding: 16px; }
+  .page.active { display: block; }
+
+  /* WEDSTRIJDEN */
+  .match-card {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+
+  .match-card.played {
+    border-color: #334155;
+    opacity: 0.85;
+  }
+
+  .match-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .match-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+  }
+
+  .match-timer {
+    font-size: 0.7rem;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  .match-teams {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .team-side {
+    flex: 1;
+    text-align: center;
+  }
+
+  .team-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    margin: 0 auto 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    border: 2px solid;
+  }
+
+  .badge-blauw { background: rgba(37,99,235,0.15); border-color: var(--blauw); color: var(--blauw); }
+  .badge-groen { background: rgba(22,163,74,0.15); border-color: var(--groen); color: var(--groen); }
+  .badge-oranje { background: rgba(234,88,12,0.15); border-color: var(--oranje); color: var(--oranje); }
+  .badge-wit { background: rgba(226,232,240,0.15); border-color: var(--wit); color: var(--wit); }
+
+  .team-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .score-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 90px;
+  }
+
+  .score-display {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .score-box {
+    width: 36px;
+    height: 36px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: white;
+  }
+
+  .score-sep {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    color: var(--muted);
+  }
+
+  .score-controls {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .btn-score {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-minus { background: var(--surface2); color: var(--muted); }
+  .btn-plus { background: var(--blauw); color: white; }
+  .btn-minus:active { transform: scale(0.9); }
+  .btn-plus:active { transform: scale(0.9); background: #1d4ed8; }
+
+  .btn-save {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    background: var(--blauw);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-save:active { transform: scale(0.98); background: #1d4ed8; }
+
+  .btn-saved {
+    background: var(--groen) !important;
+  }
+
+  .result-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .result-badge.win { background: rgba(22,163,74,0.2); color: #4ade80; }
+  .result-badge.draw { background: rgba(234,179,8,0.2); color: #fbbf24; }
+
+  /* STAND */
+  .stand-table {
+    background: var(--surface);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .stand-head {
+    display: grid;
+    grid-template-columns: 28px 1fr 32px 32px 32px 32px 40px;
+    gap: 4px;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stand-head span {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .stand-head span:nth-child(2) { text-align: left; }
+
+  .stand-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 32px 32px 32px 32px 40px;
+    gap: 4px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: all 0.2s;
+  }
+
+  .stand-row:last-child { border-bottom: none; }
+  .stand-row.top { background: rgba(37,99,235,0.08); }
+
+  .stand-pos {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .stand-pos.gold { color: #fbbf24; }
+
+  .stand-team {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-blauw { background: var(--blauw); }
+  .dot-groen { background: var(--groen); }
+  .dot-oranje { background: var(--oranje); }
+  .dot-wit { background: var(--wit); }
+
+  .stand-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: capitalize;
+  }
+
+  .stand-cell {
+    font-size: 0.85rem;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .stand-pts {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    text-align: center;
+    color: white;
+  }
+
+  .pts-highlight { color: #fbbf24; }
+
+  /* TIMER */
+  .timer-card {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 24px 16px;
+    text-align: center;
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .timer-label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .timer-display {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    letter-spacing: 4px;
+    color: white;
+    line-height: 1;
+    text-shadow: 0 0 30px rgba(37,99,235,0.4);
+  }
+
+  .timer-display.warning { color: #f97316; text-shadow: 0 0 30px rgba(249,115,22,0.5); }
+  .timer-display.done { color: #4ade80; text-shadow: 0 0 30px rgba(74,222,128,0.5); }
+
+  .timer-sub {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .timer-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .btn-timer {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-start { background: var(--groen); color: white; }
+  .btn-stop { background: var(--oranje); color: white; }
+  .btn-reset { background: var(--surface2); color: var(--muted); }
+  .btn-timer:active { transform: scale(0.97); }
+
+  /* RESET */
+  .reset-section {
+    padding: 16px;
+    text-align: center;
+  }
+
+  .btn-reset-all {
+    background: rgba(239,68,68,0.15);
+    border: 1px solid rgba(239,68,68,0.3);
+    color: #f87171;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+
+  .progress-bar {
+    background: var(--surface2);
+    border-radius: 10px;
+    height: 4px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blauw), #7c3aed);
+    border-radius: 10px;
+    transition: width 0.3s;
+  }
+
+  .progress-text {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 4px;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚽ Poule Schema</h1>
+  <p>4 Teams · Winnaar +3 · Gelijkspel +1</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('wedstrijden')">Wedstrijden</div>
+  <div class="tab" onclick="switchTab('stand')">Stand</div>
+  <div class="tab" onclick="switchTab('timer')">Timer</div>
+</div>
+
+<div id="page-wedstrijden" class="page active"></div>
+<div id="page-stand" class="page"></div>
+<div id="page-timer" class="page"></div>
+
+<script>
+const TEAMS = [
+  { id: 'blauw', naam: 'Blauw', kleur: 'blauw' },
+  { id: 'groen', naam: 'Groen', kleur: 'groen' },
+  { id: 'oranje', naam: 'Oranje', kleur: 'oranje' },
+  { id: 'wit', naam: 'Wit', kleur: 'wit' },
+];
+
+const WEDSTRIJDEN = [
+  { id: 1, t1: 'blauw', t2: 'groen' },
+  { id: 2, t1: 'oranje', t2: 'wit' },
+  { id: 3, t1: 'blauw', t2: 'oranje' },
+  { id: 4, t1: 'groen', t2: 'wit' },
+  { id: 5, t1: 'blauw', t2: 'wit' },
+  { id: 6, t1: 'groen', t2: 'oranje' },
+];
+
+let scores = JSON.parse(localStorage.getItem('poule_scores') || 'null') || {};
+WEDSTRIJDEN.forEach(w => {
+  if (!scores[w.id]) scores[w.id] = { t1: 0, t2: 0, gespeeld: false };
+});
+
+function saveScores() {
+  localStorage.setItem('poule_scores', JSON.stringify(scores));
+}
+
+function getTeam(id) { return TEAMS.find(t => t.id === id); }
+
+function calcStand() {
+  let stand = {};
+  TEAMS.forEach(t => stand[t.id] = { pts: 0, gs: 0, gt: 0, gw: 0, ge: 0, gl: 0 });
+  WEDSTRIJDEN.forEach(w => {
+    const s = scores[w.id];
+    if (!s.gespeeld) return;
+    stand[w.t1].gs += s.t1; stand[w.t1].gt += s.t2;
+    stand[w.t2].gs += s.t2; stand[w.t2].gt += s.t1;
+    if (s.t1 > s.t2) { stand[w.t1].pts += 3; stand[w.t1].gw++; stand[w.t2].gl++; }
+    else if (s.t2 > s.t1) { stand[w.t2].pts += 3; stand[w.t2].gw++; stand[w.t1].gl++; }
+    else { stand[w.t1].pts += 1; stand[w.t2].pts += 1; stand[w.t1].ge++; stand[w.t2].ge++; }
+  });
+  return Object.entries(stand).sort((a, b) => {
+    if (b[1].pts !== a[1].pts) return b[1].pts - a[1].pts;
+    return (b[1].gs - b[1].gt) - (a[1].gs - a[1].gt);
+  });
+}
+
+// --- WEDSTRIJDEN PAGE ---
+function renderWedstrijden() {
+  const played = WEDSTRIJDEN.filter(w => scores[w.id].gespeeld).length;
+  let html = `
+    <div class="section-title">Wedstrijden</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${played/WEDSTRIJDEN.length*100}%"></div></div>
+    <div class="progress-text">${played} van ${WEDSTRIJDEN.length} gespeeld</div>
+  `;
+  WEDSTRIJDEN.forEach(w => {
+    const s = scores[w.id];
+    const t1 = getTeam(w.t1), t2 = getTeam(w.t2);
+    let resultBadge = '';
+    if (s.gespeeld) {
+      if (s.t1 === s.t2) resultBadge = `<span class="result-badge draw">Gelijkspel</span>`;
+      else resultBadge = `<span class="result-badge win">Gespeeld ✓</span>`;
+    }
+    html += `
+    <div class="match-card ${s.gespeeld ? 'played' : ''}">
+      <div class="match-header">
+        <span class="match-num">WEDSTRIJD ${w.id}</span>
+        <span class="match-timer">⏱ 5 min</span>
+      </div>
+      <div class="match-teams">
+        <div class="team-side">
+          <div class="team-badge badge-${t1.kleur}">${t1.naam.substring(0,2).toUpperCase()}</div>
+          <div class="team-name" style="color:var(--${t1.kleur})">${t1.naam}</div>
+          <div style="margin-top:8px; display:flex; gap:4px; justify-content:center;">
+            <button class="btn-score btn-minus" onclick="changeScore(${w.id},'t1',-1)">−</button>
+            <button class="btn-score btn-plus" onclick="changeScore(${w.id},'t1',1)">+</button>
+          </div>
+        </div>
+        <div class="score-center">
+          <div class="score-display">
+            <div class="score-box" id="s${w.id}t1">${s.t1}</div>
+            <div class="score-sep">–</div>
+            <div class="score-box" id="s${w.id}t2">${s.t2}</div>
+          </div>
+          ${resultBadge}
+        </div>
+        <div class="team-side">
+          <div class="team-badge badge-${t2.kleur}">${t2.naam.substring(0,2).toUpperCase()}</div>
+          <div class="team-name" style="color:var(--${t2.kleur})">${t2.naam}</div>
+          <div style="margin-top:8px; display:flex; gap:4px; justify-content:center;">
+            <button class="btn-score btn-minus" onclick="changeScore(${w.id},'t2',-1)">−</button>
+            <button class="btn-score btn-plus" onclick="changeScore(${w.id},'t2',1)">+</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn-save ${s.gespeeld ? 'btn-saved' : ''}" onclick="saveWedstrijd(${w.id})" id="savebtn${w.id}">
+        ${s.gespeeld ? '✓ Opgeslagen' : 'Uitslag opslaan'}
+      </button>
+    </div>`;
+  });
+  html += `<div class="reset-section"><button class="btn-reset-all" onclick="resetAll()">🗑 Alles resetten</button></div>`;
+  document.getElementById('page-wedstrijden').innerHTML = html;
+}
+
+function changeScore(wid, team, delta) {
+  scores[wid][team] = Math.max(0, scores[wid][team] + delta);
+  scores[wid].gespeeld = false;
+  document.getElementById(`s${wid}${team}`).textContent = scores[wid][team];
+  const btn = document.getElementById(`savebtn${wid}`);
+  btn.textContent = 'Uitslag opslaan';
+  btn.classList.remove('btn-saved');
+  saveScores();
+}
+
+function saveWedstrijd(wid) {
+  scores[wid].gespeeld = true;
+  saveScores();
+  renderWedstrijden();
+}
+
+function resetAll() {
+  if (!confirm('Weet je zeker dat je alles wilt resetten?')) return;
+  WEDSTRIJDEN.forEach(w => { scores[w.id] = { t1: 0, t2: 0, gespeeld: false }; });
+  saveScores();
+  renderWedstrijden();
+  renderStand();
+}
+
+// --- STAND PAGE ---
+function renderStand() {
+  const stand = calcStand();
+  let html = `<div class="section-title">Tussenstand</div><div class="stand-table">`;
+  html += `<div class="stand-head">
+    <span>#</span><span>Team</span><span>W</span><span>G</span><span>V</span><span>+/-</span><span>PTS</span>
+  </div>`;
+  stand.forEach(([id, s], i) => {
+    const t = getTeam(id);
+    const diff = s.gs - s.gt;
+    html += `<div class="stand-row ${i === 0 && s.pts > 0 ? 'top' : ''}">
+      <div class="stand-pos ${i === 0 ? 'gold' : ''}">${i + 1}</div>
+      <div class="stand-team">
+        <div class="stand-dot dot-${t.kleur}"></div>
+        <div class="stand-name">${t.naam}</div>
+      </div>
+      <div class="stand-cell">${s.gw}</div>
+      <div class="stand-cell">${s.ge}</div>
+      <div class="stand-cell">${s.gl}</div>
+      <div class="stand-cell" style="color:${diff > 0 ? '#4ade80' : diff < 0 ? '#f87171' : 'var(--muted)'}">${diff > 0 ? '+' : ''}${diff}</div>
+      <div class="stand-pts ${i === 0 && s.pts > 0 ? 'pts-highlight' : ''}">${s.pts}</div>
+    </div>`;
+  });
+  html += `</div>`;
+  document.getElementById('page-stand').innerHTML = html;
+}
+
+// --- TIMER PAGE ---
+let timerInterval = null;
+let timerSeconds = 5 * 60;
+let timerRunning = false;
+
+function renderTimer() {
+  const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+  const secs = (timerSeconds % 60).toString().padStart(2, '0');
+  const warningClass = timerSeconds <= 60 ? 'warning' : timerSeconds === 0 ? 'done' : '';
+  const doneText = timerSeconds === 0 ? '⚡ Tijd is om!' : timerRunning ? '▶ Loopt...' : 'Druk op START';
+
+  document.getElementById('page-timer').innerHTML = `
+    <div class="section-title">Wedstrijd Timer</div>
+    <div class="timer-card">
+      <div class="timer-label">Speeltijd · 5 Minuten</div>
+      <div class="timer-display ${warningClass}" id="timer-display">${mins}:${secs}</div>
+      <div class="timer-sub" id="timer-sub">${doneText}</div>
+    </div>
+    <div class="timer-btns">
+      <button class="btn-timer btn-start" onclick="startTimer()" ${timerRunning ? 'disabled style="opacity:0.4"' : ''}>▶ Start</button>
+      <button class="btn-timer btn-stop" onclick="stopTimer()" ${!timerRunning ? 'disabled style="opacity:0.4"' : ''}>⏸ Pauze</button>
+      <button class="btn-timer btn-reset" onclick="resetTimer()">↺ Reset</button>
+    </div>
+  `;
+}
+
+function startTimer() {
+  if (timerRunning || timerSeconds === 0) return;
+  timerRunning = true;
+  timerInterval = setInterval(() => {
+    if (timerSeconds > 0) {
+      timerSeconds--;
+      updateTimerDisplay();
+    } else {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      updateTimerDisplay();
+    }
+  }, 1000);
+  renderTimer();
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  renderTimer();
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = 5 * 60;
+  renderTimer();
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timer-display');
+  const sub = document.getElementById('timer-sub');
+  if (!el) return;
+  const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+  const secs = (timerSeconds % 60).toString().padStart(2, '0');
+  el.textContent = `${mins}:${secs}`;
+  el.className = `timer-display ${timerSeconds <= 60 && timerSeconds > 0 ? 'warning' : timerSeconds === 0 ? 'done' : ''}`;
+  if (sub) sub.textContent = timerSeconds === 0 ? '⚡ Tijd is om!' : timerRunning ? '▶ Loopt...' : 'Druk op START';
+}
+
+// --- TABS ---
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    const names = ['wedstrijden', 'stand', 'timer'];
+    t.classList.toggle('active', names[i] === tab);
+  });
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  if (tab === 'stand') renderStand();
+  if (tab === 'timer') renderTimer();
+}
+
+// Init
+renderWedstrijden();
+renderStand();
+renderTimer();
+</script>
+</body>
+</html>
